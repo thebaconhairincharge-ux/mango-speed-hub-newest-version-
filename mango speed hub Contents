@@ -1,4 +1,7 @@
--- mango speed hub v3 by  @mangoisacuteki on tiktok
+
+-- MANGO SPEED HUB V3.5
+-- For your own Roblox game
+-- Place in StarterPlayer > StarterPlayerScripts
 
 local Players = game:GetService("Players")
 local TweenService = game:GetService("TweenService")
@@ -8,13 +11,26 @@ local player = Players.LocalPlayer
 local speed = 16
 local enabled = true
 
+local ORANGE = Color3.fromRGB(255,130,0)
+local HOVER = Color3.fromRGB(255,165,45)
+local NORMAL = Color3.fromRGB(170,75,0)
+
+local function tween(obj,time,props,style)
+    local t = TweenService:Create(obj,TweenInfo.new(
+        time,style or Enum.EasingStyle.Quint,
+        Enum.EasingDirection.Out
+    ),props)
+    t:Play()
+    return t
+end
+
 local gui = Instance.new("ScreenGui")
-gui.Name = "MangoSpeedHubV3"
+gui.Name = "MangoSpeedHubV35"
 gui.ResetOnSpawn = false
 gui.Parent = player:WaitForChild("PlayerGui")
 
 local main = Instance.new("Frame")
-main.Size = UDim2.fromOffset(360, 300)
+main.Size = UDim2.fromOffset(360,300)
 main.Position = UDim2.new(0.5,-180,0.5,-150)
 main.BackgroundColor3 = Color3.fromRGB(20,20,24)
 main.BorderSizePixel = 0
@@ -23,7 +39,7 @@ main.Parent = gui
 Instance.new("UICorner",main).CornerRadius = UDim.new(0,12)
 
 local outline = Instance.new("UIStroke",main)
-outline.Color = Color3.fromRGB(255,130,0)
+outline.Color = ORANGE
 outline.Thickness = 2
 
 local function new(class,props,parent)
@@ -39,8 +55,8 @@ local title = new("TextLabel",{
     Size = UDim2.new(1,-60,0,45),
     Position = UDim2.fromOffset(12,0),
     BackgroundTransparency = 1,
-    Text = "MANGO SPEED HUB V3",
-    TextColor3 = Color3.fromRGB(255,140,0),
+    Text = "MANGO SPEED HUB",
+    TextColor3 = ORANGE,
     Font = Enum.Font.GothamBold,
     TextSize = 19,
     TextXAlignment = Enum.TextXAlignment.Left
@@ -53,7 +69,8 @@ local minimize = new("TextButton",{
     TextSize = 22,
     Font = Enum.Font.GothamBold,
     TextColor3 = Color3.new(1,1,1),
-    BackgroundColor3 = Color3.fromRGB(60,60,65)
+    BackgroundColor3 = NORMAL,
+    AutoButtonColor = false
 },main)
 
 Instance.new("UICorner",minimize).CornerRadius = UDim.new(0,6)
@@ -98,24 +115,62 @@ local function applySpeed()
     end
 end
 
+-- ANIMATED BUTTONS
+
 local function makeButton(text,y,parent,callback)
     local b = new("TextButton",{
         Size = UDim2.new(1,-10,0,35),
         Position = UDim2.fromOffset(5,y),
         Text = text,
         TextColor3 = Color3.new(1,1,1),
-        BackgroundColor3 = Color3.fromRGB(190,90,0),
+        BackgroundColor3 = NORMAL,
         Font = Enum.Font.GothamBold,
-        TextSize = 14
+        TextSize = 14,
+        BorderSizePixel = 0,
+        AutoButtonColor = false
     },parent)
 
-    Instance.new("UICorner",b).CornerRadius = UDim.new(0,6)
+    Instance.new("UICorner",b).CornerRadius = UDim.new(0,7)
 
-    b.MouseButton1Click:Connect(function()
-        callback()
+    local glow = Instance.new("UIStroke")
+    glow.Color = ORANGE
+    glow.Thickness = 0
+    glow.Parent = b
+
+    local originalSize = b.Size
+
+    b.MouseEnter:Connect(function()
+        tween(b,0.18,{
+            BackgroundColor3 = HOVER,
+            Size = originalSize + UDim2.fromOffset(4,2)
+        })
+        tween(glow,0.18,{Thickness = 1.5})
     end)
+
+    b.MouseLeave:Connect(function()
+        tween(b,0.18,{
+            BackgroundColor3 = NORMAL,
+            Size = originalSize
+        })
+        tween(glow,0.18,{Thickness = 0})
+    end)
+
+    b.MouseButton1Down:Connect(function()
+        tween(b,0.08,{
+            Size = originalSize - UDim2.fromOffset(3,2)
+        })
+    end)
+
+    b.MouseButton1Up:Connect(function()
+        tween(b,0.12,{Size = originalSize})
+    end)
+
+    b.MouseButton1Click:Connect(callback)
+
     return b
 end
+
+-- PAGE SYSTEM
 
 local function clearContent()
     for _,v in ipairs(content:GetChildren()) do
@@ -125,30 +180,32 @@ end
 
 local function showHome()
     clearContent()
-    makeLabel("Welcome to Mango Hub!",5,content)
-    makeLabel("Version: 3.0",45,content)
-    makeLabel("Your speed: "..speed,85,content)
-    makeLabel("Made by @mangoisacuteki",125,content)
+
+    makeLabel("WELCOME TO MANGO HUB",5,content)
+    makeLabel("Version: 3.5",45,content)
+    makeLabel("Speed: "..speed,85,content)
+    makeLabel("Status: "..(enabled and "ACTIVE" or "OFF"),125,content)
 end
 
 local function showMovement()
     clearContent()
 
-    makeLabel("MOVEMENT SETTINGS",0,content)
-
-    local speedLabel = makeLabel("Speed: "..speed,45,content)
+    makeLabel("MOVEMENT",0,content)
+    local speedLabel = makeLabel("Speed: "..speed,40,content)
 
     local slider = new("Frame",{
-        Size = UDim2.new(1,-20,0,8),
-        Position = UDim2.fromOffset(5,100),
-        BackgroundColor3 = Color3.fromRGB(70,70,75)
+        Size = UDim2.new(1,-20,0,9),
+        Position = UDim2.fromOffset(5,85),
+        BackgroundColor3 = Color3.fromRGB(65,65,70),
+        BorderSizePixel = 0
     },content)
 
     Instance.new("UICorner",slider).CornerRadius = UDim.new(1,0)
 
     local fill = new("Frame",{
         Size = UDim2.new(speed/500,0,1,0),
-        BackgroundColor3 = Color3.fromRGB(255,130,0)
+        BackgroundColor3 = ORANGE,
+        BorderSizePixel = 0
     },slider)
 
     Instance.new("UICorner",fill).CornerRadius = UDim.new(1,0)
@@ -160,8 +217,15 @@ local function showMovement()
             (x-slider.AbsolutePosition.X)/slider.AbsoluteSize.X,
             0,1
         )
-        speed = math.clamp(math.floor(percent*500/5)*5,16,500)
-        fill.Size = UDim2.new(speed/500,0,1,0)
+
+        speed = math.clamp(
+            math.floor(percent*500/5)*5,16,500
+        )
+
+        tween(fill,0.08,{
+            Size = UDim2.new(speed/500,0,1,0)
+        })
+
         speedLabel.Text = "Speed: "..speed
         applySpeed()
     end
@@ -174,7 +238,7 @@ local function showMovement()
         end
     end)
 
-    UIS.InputChanged:Connect(function(input)
+    local moveConnection = UIS.InputChanged:Connect(function(input)
         if dragging and (
             input.UserInputType == Enum.UserInputType.MouseMovement
             or input.UserInputType == Enum.UserInputType.Touch
@@ -183,26 +247,26 @@ local function showMovement()
         end
     end)
 
-    UIS.InputEnded:Connect(function(input)
+    local endConnection = UIS.InputEnded:Connect(function(input)
         if input.UserInputType == Enum.UserInputType.MouseButton1
         or input.UserInputType == Enum.UserInputType.Touch then
             dragging = false
         end
     end)
 
-    makeButton("SPEED +5",125,content,function()
+    makeButton("+5 SPEED",110,content,function()
         speed = math.min(speed+5,500)
         showMovement()
         applySpeed()
     end)
 
-    makeButton("SPEED -5",165,content,function()
+    makeButton("-5 SPEED",150,content,function()
         speed = math.max(speed-5,16)
         showMovement()
         applySpeed()
     end)
 
-    makeButton(enabled and "DISABLE SPEED" or "ENABLE SPEED",205,content,function()
+    makeButton(enabled and "DISABLE SPEED" or "ENABLE SPEED",190,content,function()
         enabled = not enabled
         applySpeed()
         showMovement()
@@ -211,48 +275,65 @@ end
 
 local function showSettings()
     clearContent()
+
     makeLabel("SETTINGS",5,content)
 
-    makeButton("Reset Speed",55,content,function()
+    makeButton("RESET SPEED",55,content,function()
         speed = 16
         enabled = true
         applySpeed()
         showSettings()
     end)
 
-    makeButton("random button(idk why i added this)",100,content,function()
-        outline.Color = Color3.fromRGB(255,130,0)
+    makeButton("ORANGE THEME",100,content,function()
+        outline.Color = ORANGE
     end)
 end
+
+-- NAVIGATION
 
 makeButton("HOME",10,sidebar,showHome)
 makeButton("MOVEMENT",55,sidebar,showMovement)
 makeButton("SETTINGS",100,sidebar,showSettings)
 
--- Minimize and reopen
+-- MINIMIZE / REOPEN
+
 local reopen = new("TextButton",{
-    Size = UDim2.fromOffset(100,35),
+    Size = UDim2.fromOffset(110,38),
     Position = UDim2.fromOffset(15,200),
     Text = "MANGO HUB",
     TextColor3 = Color3.new(1,1,1),
-    BackgroundColor3 = Color3.fromRGB(220,100,0),
+    BackgroundColor3 = NORMAL,
     Font = Enum.Font.GothamBold,
-    Visible = false
+    Visible = false,
+    AutoButtonColor = false
 },gui)
 
 Instance.new("UICorner",reopen).CornerRadius = UDim.new(0,8)
 
 minimize.MouseButton1Click:Connect(function()
-    main.Visible = false
-    reopen.Visible = true
+    tween(main,0.2,{
+        Size = UDim2.fromOffset(0,0),
+        BackgroundTransparency = 1
+    },Enum.EasingStyle.Back).Completed:Once(function()
+        main.Visible = false
+        reopen.Visible = true
+        main.Size = UDim2.fromOffset(360,300)
+        main.BackgroundTransparency = 0
+    end)
 end)
 
 reopen.MouseButton1Click:Connect(function()
-    main.Visible = true
     reopen.Visible = false
+    main.Visible = true
+    main.Size = UDim2.fromOffset(0,0)
+    tween(main,0.35,{
+        Size = UDim2.fromOffset(360,300)
+    },Enum.EasingStyle.Back)
 end)
 
--- Draggable window
+-- DRAGGABLE WINDOW
+
 local dragging = false
 local dragStart
 local startPosition
@@ -268,6 +349,7 @@ end)
 UIS.InputChanged:Connect(function(input)
     if dragging and input.UserInputType == Enum.UserInputType.MouseMovement then
         local delta = input.Position-dragStart
+
         main.Position = UDim2.new(
             startPosition.X.Scale,
             startPosition.X.Offset+delta.X,
@@ -283,10 +365,21 @@ UIS.InputEnded:Connect(function(input)
     end
 end)
 
+-- RESPAWN SUPPORT
+
 player.CharacterAdded:Connect(function()
     task.wait(0.5)
     applySpeed()
 end)
 
+-- STARTUP ANIMATION
+
+local originalSize = main.Size
+main.Size = UDim2.fromOffset(0,0)
+
 showHome()
 applySpeed()
+
+tween(main,0.45,{
+    Size = originalSize
+},Enum.EasingStyle.Back)
